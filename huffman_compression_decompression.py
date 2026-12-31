@@ -50,3 +50,11 @@ def bit_traversal(node):
             if new_node.left is not None:
                 traversal.append((new_node.left,position+"0"))
     return bits
+
+def header(freq_dictionary):
+    length=len(freq_dictionary)
+    lines=[b"HUF1\n", f"{length}\n".encode("ascii")]
+    
+    for i in sorted (freq_dictionary.keys()):
+        lines.append(f"{i} {freq_dictionary[i]}\n".encode("ascii"))#fixed 22 byte header, increases the size of a small file like "BANANA" even if we are compressing but it wouldn't have that much effect if we are working with big files
+    return b"".join(lines)
