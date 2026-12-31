@@ -8,4 +8,26 @@ class huffman:
     
     def is_leaf(self):#checks whether a node is a leaf or not, by checking if there are .left and .right elements not None
         return self.left is None and self.right is None
+
+def huffman_tree(freq_dictionary):
+    if not freq_dictionary:
+        return None
+    heap=[]
+    for data,freq in sorted (freq_dictionary.items()):
+        heap.append((freq,data, huffman(None,None,data,freq)))
+    heapq.heapify(heap)#unlike queue (always FIFO) it prioritizes the order of items based on given criteria here it order first with freq, and if there is a tie between two frequencies with byte_value and then it stores all the three ones(frequency, value, huffman node)
     
+    while len(heap)>1:
+        first_value=heapq.heappop(heap)#this onw would be the first item at the heap, which has the lowest frequecy it gets removed when we use heappop, so the next heap[0] would indicate the second item with lowest frequency
+        freq1=first_value[0]#since it is created as (freq,data, huffman(None,None,data,freq)
+        min_value1=first_value[1]
+        left=first_value[2]
+        
+        second_value=heapq.heappop(heap)#this will remove and return the second node with lowest freq (since the first one deleted or removed already we would get the second node with the second lowest frequency)
+        freq2=second_value[0]
+        min_value2=second_value[1]
+        right=second_value[2]
+        
+        parent_node=huffman(left,right,min(min_value1,min_value2),freq1+freq2)
+        heapq.heappush(heap, (freq1+freq2, min(min_value1, min_value2),parent_node))
+    return heap[0][2]
