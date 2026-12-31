@@ -133,32 +133,33 @@ HUF1
 <1 binary payload byte: 0x9B>
 
 
-#	Test Case	Input Data	Original Size	Archive Size (Header + Payload)	Space Saved	Decompression Result / Terminal Output in table
-1
-	Empty file	b"" (0 bytes)	0 B	7 B (7 B + 0 B)
-HUF1\n0\n	N/A	Restores exact 0-byte empty file (exit 0)
-2
-	Single repeated byte	"AAAA" (4 bytes)	4 B	11 B (11 B + 0 B)
-HUF1\n1\n65 4\n	-175.00%	Restores exact "AAAA" (4 B, exit 0)
-3
-	Worked example	"BANANA" (6 bytes)	6 B	24 B (22 B + 2 B)
-HUF1\n3\n65 3\n66 1\n78 2\n + \x9b\x00	-300.00%	Restores exact "BANANA" (6 B, exit 0)
-4
-	Repetitive text	"BANANA" × 1,000	6,000 B	1,152 B (27 B + 1,125 B)
-HUF1\n3\n65 3000\n66 1000\n78 2000\n + payload	80.80%	Restores exact 6,000-byte text (exit 0)
-5
-	Tie-breaking	"ABCD" (4 bytes)	4 B	25 B (24 B + 1 B)
-HUF1\n4\n65 1\n66 1\n67 1\n68 1\n + \x1b	-525.00%	Restores exact "ABCD" (4 B, exit 0)
-6
-	Binary data (0..255)	Bytes 0 through 255 once each	256 B	1,858 B (1,602 B + 256 B)
-HUF1\n256\n0 1\n...255 1\n + 256B payload	-625.78%	Restores all 256 bytes including 0x00 & 0x0A (exit 0)
-7a
-	Damaged signature	"BANANA" archive with HUF2\n	—	24 B (HUF2\n...)	—	Error: Invalid signature, Expected 'HUF1' got b'HUF2' (exit 1, no output file)
-7b
-	Missing table line	"BANANA" archive without 78 2\n	—	19 B (k=3, only 2 rows)	—	Error: incorrect header, data end before new line feed (exit 1, no output file)
-7c
-	Truncated payload	"BANANA" archive without \x00	—	23 B (1 payload byte \x9b)	—	Error: only 5 bytes decoded while 6 bytes expected (exit 1, no output file)
-8
-	Missing input file	Non-existent file path	—	—	—	Error: can not read '<file>', [Errno 2] No such file or directory (exit 1, no output
+#	Test Case	Input Data	Original Size	Archive Size (Header + Payload)	Space Saved	
+
+| # | Test Case | Input Data | Original Size | Header Size | Payload Size | Total Archive Size | Space Saved |
+| :-: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| 1 | Empty file | b"" (0 bytes) | 0 B | 7 B | 0 B | 7 B | N/A |
+| 2 | Single repeated byte | "AAAA" (4 bytes) | 4 B | 11 B | 0 B | 11 B | -175.00% |
+| 3 | Repeated text (24 B) | "A" × 24 | 24 B | 13 B | 0 B | 13 B | 45.83% |
+| 4 | Repeated text (1,000 B) | "A" × 1,000 | 1,000 B | 15 B | 0 B | 15 B | 98.50% |
+| 5 | Worked example | "BANANA" (6 bytes) | 6 B | 22 B | 2 B | 24 B | -300.00% |
+| 6 | Repetitive text | "BANANA" × 1,000 | 6,000 B | 27 B | 1,125 B | 1,152 B | 80.80% |
+| 7 | Tie-breaking | "ABCD" (4 bytes) | 4 B | 24 B | 1 B | 25 B | -525.00% |
+| 8 | Binary data (`0..255`) | Bytes 0 through 255 once each | 256 B | 1,602 B | 256 B | 1,858 B | -625.78% |
+
+
+# This is the test cases result table for decompression functions
+| # | Test Case | Input Archive (.huf) | Expected Behavior | Restored Size | Exit Code | Output File Kept? | Actual Result / Terminal Output |
+| :-: | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| 1 | Empty file | 7 B (HUF1\n0\n) | Restore empty file | 0 B | 0 | Yes | Exact byte-for-byte match (0 B) |
+| 2 | Single repeated byte | 11 B (HUF1\n1\n65 4\n) | Repeat byte 65 4 times | 4 B | 0 | Yes | Exact match ("AAAA", 4 B) |
+| 3 | Repeated text (1,000 B) | 15 B (HUF1\n1\n65 1000\n) | Repeat byte 65 1,000 times | 1,000 B | 0 | Yes | Exact match ("A" × 1,000, 1,000 B) |
+| 4 | Worked example | 24 B ("BANANA" archive) | Rebuild tree & decode 6 bytes | 6 B | 0 | Yes | Exact match ("BANANA", 6 B) |
+| 5 | Repetitive text | 1,152 B ("BANANA" × 1,000) | Rebuild tree & decode 6,000 bytes | 6,000 B | 0 | Yes | Exact match ("BANANA" × 1,000, 6,000 B) |
+| 6 | Tie-breaking | 25 B ("ABCD" archive) | Deterministic tie-break recovery | 4 B | 0 | Yes | Exact match ("ABCD", 4 B) |
+| 7 | Binary data (`0..255`) | 1,858 B (all 256 byte values) | Preserve all bytes (0x00`–`0xFF) | 256 B | 0 | Yes | Exact byte-for-byte match (256 B) |
+| 8a | Damaged signature | 24 B (HUF2\n...) | Reject invalid header signature | — | 1 | No | error: Invalid signature, Expected 'HUF1' got b'HUF2' |
+| 8b | Missing table line | 19 B (k=3, only 2 rows) | Reject incomplete frequency table | — | 1 | No | error: incorrect header, data end before new line feed |
+| 8c | Truncated payload | 23 B (final \x00 removed) | Reject incomplete bit stream | — | 1 | No | error: only 5 bytes decoded while 6 bytes expected |
+| 9 | Missing input file | Non-existent .huf path | Report file read error cleanly | — | 1 | No | error: can not read '<file>', [Errno 2] No such file or directory |
 
 
