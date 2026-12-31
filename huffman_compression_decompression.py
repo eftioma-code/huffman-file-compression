@@ -31,3 +31,22 @@ def huffman_tree(freq_dictionary):
         parent_node=huffman(left,right,min(min_value1,min_value2),freq1+freq2)
         heapq.heappush(heap, (freq1+freq2, min(min_value1, min_value2),parent_node))
     return heap[0][2]
+
+def bit_traversal(node):
+    if not node:
+        return {}
+    if node.is_leaf():
+        return {node.data: ""}
+    
+    bits={}
+    traversal=[(node, "")]
+    while traversal:
+        new_node, position=traversal.pop() 
+        if new_node.is_leaf():
+            bits[new_node.data]=position
+        else:
+            if new_node.right is not None:
+                traversal.append((new_node.right, position+"1"))
+            if new_node.left is not None:
+                traversal.append((new_node.left,position+"0"))
+    return bits
