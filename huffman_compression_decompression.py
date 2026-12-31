@@ -32,6 +32,12 @@ def huffman_tree(freq_dictionary):
         heapq.heappush(heap, (freq1+freq2, min(min_value1, min_value2),parent_node))
     return heap[0][2]
 
+def count_occurance(data):#data is read in (rb--binary mode) notation so it is already the ASCII value of the letters, so it can be written as it is and since ASCII values are unique it can be used as a key for dictionarys
+    dictionary={}
+    for i in data:
+        dictionary[i]=dictionary.get(i,0)+1
+    return dictionary
+
 def bit_traversal(node):
     if not node:
         return {}
@@ -78,3 +84,6 @@ def bit_packing(data, bits):
             current_it=current_bit*2
         packed.append(current_bit)
     return bytes(packed)
+
+
+        
