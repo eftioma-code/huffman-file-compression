@@ -62,7 +62,7 @@ def header(freq_dictionary):
     lines=[b"HUF1\n", f"{length}\n".encode("ascii")]
     
     for i in sorted (freq_dictionary.keys()):
-        lines.append(f"{i} {freq_dictionary[i]}\n".encode("ascii"))#fixed 22 byte header, increases the size of a small file like "BANANA" even if we are compressing but it wouldn't have that much effect if we are working with big files
+        lines.append(f"{i} {freq_dictionary[i]}\n".encode("ascii"))#fixed 22 byte header, increases the size of a small file like "BANANA" even if we are compressing but it wouldn't have that much effect if we are working with big files and files with lower number of distinct characters
     return b"".join(lines)
 
 def bit_packing(data, bits):
