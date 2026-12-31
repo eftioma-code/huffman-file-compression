@@ -29,7 +29,7 @@ HUF1
 1
 65 24
 
-* the above two lines are the header and the last one is the bits created and packed and expressed in hexadecimal notation(with meaning = a character with ascii value 65(A) written 24 times)
+* the above two lines are the header and the last one is the the ascii value for the character apearing in the text(which in this case if A which is equal to 65) and the respective frequency which in this case is 24.
 
 * From the out put, we can conclude that the file is compressed successfully and there is a positive space saved which can even ensure that.
 
@@ -40,7 +40,7 @@ size after compressed = 15
 space saved: 98.5
 
 HUF1
-2
+1
 65 1000
 
 
@@ -110,7 +110,7 @@ HUF1
 * ** as seen in the above two trees, "BANANA" and repeatitive text with "BANANA" written 1000 times, There is a significant change in the size saved and size after and before compression. At the first one with only one "BANANA" file, the compression can not be seen clearly since there occur 18 more bytes after compression. At the second case with "BANANA" written 1000 times the compression can be detected with just looking at the respective sizes before and after compression.
 
 * ** Why this occurs?
-* This occurs because of the 22 byte fixed header created in both cases. As shown in the outputs from the temporary test file called notes.huff, the headers for both of them is the same since there are the same number of distinct number of characters. But, the one with only one "BANANA" text makes the byte from the header have significant change on the file size. From the output, the size is 24 after compression, with the header having 22 bytes, we can know that the file's actual size is compressed to 24-22 = 2, but the 22 bytes have significant change making it look like it didn't compressed yet. The second case with "BANANA" written 1000 times is known to be compressed just by looking at the size. Because, since the size of the original one is already large the 22 byte added form the header wouldn have almost no effect. Therefore, 1152-22= 1130 is the actual size of the 1000 times written "BANANA" text after compression. Here we can see that the 22 byte wouldn't have that much value. This can also be shown in the size saved as :
+* This occurs because of the 22 byte fixed header and 27(because of the frequencies multiple digits) byte fixed header created in first and second case respenctively. As shown in the outputs from the temporary test file called notes.huff, the headers for both of them is the same since there are the same number of distinct number of characters. But, the one with only one "BANANA" text makes the byte from the header have significant change on the file size. From the output, the size is 24 after compression, with the header having 22 bytes, we can know that the file's actual size is compressed to 24-22 = 2, but the 22 bytes have significant change making it look like it didn't compressed yet. The second case with "BANANA" written 1000 times is known to be compressed just by looking at the size. Because, since the size of the original one is already large the 22 byte added form the header wouldn have almost no effect. Therefore, 1152-27= 1125 is the actual size of the 1000 times written "BANANA" text after compression. Here we can see that the 22 byte wouldn't have that much value. This can also be shown in the size saved as :
 
 *The size saved is negative at the first one("BANANA" written once) and the size saved for the second one ("BANANA" written 1000 times) for the reason of the header size.
 
