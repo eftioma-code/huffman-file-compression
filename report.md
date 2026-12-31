@@ -31,9 +31,21 @@ HUF1
 
 * the above two lines are the header and the last one is the bits created and packed and expressed in hexadecimal notation(with meaning = a character with ascii value 65(A) written 24 times)
 
-*From the out put, we can conclude that the file is compressed successfully and there is a positive space saved which can even ensure that.
+* From the out put, we can conclude that the file is compressed successfully and there is a positive space saved which can even ensure that.
 
-* if it were 
+* for 1000 repeated characters of (A)
+* output: 
+original size before compression= 1000
+size after compressed = 15
+space saved: 98.5
+
+HUF1
+2
+65 24
+97 9
+���
+
+* if it were AAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaa
 * output: 
 HUF1
 2
@@ -42,3 +54,111 @@ HUF1
 ���
 
 * same working pirnciple and output standard (character with ascii 65(A) written 24 times and character with ascii 97(a) written 9 times) as the first one but here there is ��� at the last line because there occur 1s and 0s in the tree since there are differnt nodes with different frequencies and values and since it doesnt put them as plain text but binary bytes which are not valid python characters it prints that line at last.
+
+* file containing "BANANA"
+* output: 
+original size before compression= 6
+size after compressed = 24
+space saved: -300.0
+* The file is compressed from 6 bytes to 2 bytes, but there exists a 22 byte header since there are 3 distinct characters in it and it makes the file after sompression 24 and space saved negative
+
+* "ABCD"
+* output: 
+original size before compression= 4
+size after compressed = 28
+space saved: -600.0
+
+HUF1
+4
+65 1
+66 1
+67 1
+68 1
+
+* for Binary data
+* output: 
+original size before compression = 256
+Size after compressed = 1858
+space saved: -625.78125
+
+HUF1
+256
+0 1
+1 1
+2 1
+...
+254 1
+255 1
+
+* repeatitive text(BANANA written 1000 times)
+* output:
+original size before compression = 6000
+Size after compressed = 1152
+space saved: 80.8
+
+HUF1
+3
+65 3000
+66 1000
+78 2000
+
+* ** Damaged signature
+* HUF1 to HUF2
+Error: Invalid signature, Expected 'HUF1' got b'HUF2'
+
+HUF2
+3
+65 3
+66 1
+78 2
+<2 binary payload bytes: 0x9B 0x00>
+
+* missing table line(\n)
+Error: incorrect header, data end before new line feed
+
+HUF1
+3
+65 3
+66 1
+<2 binary payload bytes: 0x9B 0x00>
+
+* final byte removed from BANANA
+Error: only 5 bytes decoded while 6 bytes expected
+
+HUF1
+3
+65 3
+66 1
+78 2
+<1 binary payload byte: 0x9B>
+
+
+#	Test Case	Input Data	Original Size	Archive Size (Header + Payload)	Space Saved	Decompression Result / Terminal Output in table
+1
+	Empty file	b"" (0 bytes)	0 B	7 B (7 B + 0 B)
+HUF1\n0\n	N/A	Restores exact 0-byte empty file (exit 0)
+2
+	Single repeated byte	"AAAA" (4 bytes)	4 B	11 B (11 B + 0 B)
+HUF1\n1\n65 4\n	-175.00%	Restores exact "AAAA" (4 B, exit 0)
+3
+	Worked example	"BANANA" (6 bytes)	6 B	24 B (22 B + 2 B)
+HUF1\n3\n65 3\n66 1\n78 2\n + \x9b\x00	-300.00%	Restores exact "BANANA" (6 B, exit 0)
+4
+	Repetitive text	"BANANA" × 1,000	6,000 B	1,152 B (27 B + 1,125 B)
+HUF1\n3\n65 3000\n66 1000\n78 2000\n + payload	80.80%	Restores exact 6,000-byte text (exit 0)
+5
+	Tie-breaking	"ABCD" (4 bytes)	4 B	25 B (24 B + 1 B)
+HUF1\n4\n65 1\n66 1\n67 1\n68 1\n + \x1b	-525.00%	Restores exact "ABCD" (4 B, exit 0)
+6
+	Binary data (0..255)	Bytes 0 through 255 once each	256 B	1,858 B (1,602 B + 256 B)
+HUF1\n256\n0 1\n...255 1\n + 256B payload	-625.78%	Restores all 256 bytes including 0x00 & 0x0A (exit 0)
+7a
+	Damaged signature	"BANANA" archive with HUF2\n	—	24 B (HUF2\n...)	—	Error: Invalid signature, Expected 'HUF1' got b'HUF2' (exit 1, no output file)
+7b
+	Missing table line	"BANANA" archive without 78 2\n	—	19 B (k=3, only 2 rows)	—	Error: incorrect header, data end before new line feed (exit 1, no output file)
+7c
+	Truncated payload	"BANANA" archive without \x00	—	23 B (1 payload byte \x9b)	—	Error: only 5 bytes decoded while 6 bytes expected (exit 1, no output file)
+8
+	Missing input file	Non-existent file path	—	—	—	Error: can not read '<file>', [Errno 2] No such file or directory (exit 1, no output
+
+
