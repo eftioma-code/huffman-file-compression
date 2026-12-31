@@ -124,5 +124,10 @@ def compress_file(input_file, output_file):
     else:
         saved_space=100*(1-(compressed_size/original_size))
         print(f"space saved: {saved_space}")
+        
+#lets check the compression functions before we work on decompression functions, created a file called notes.txt in the folder where the trial.py exists, containing only BANANA with no spaces and have done python trial.py at the terminal inside the folder they are in
+#the file size compressed > the original one because we created a 22 byte header which made it 22+2=24 but the roriginal file gor shrinked form 6 to 2 bytes
+if __name__ == "__main__":
+    compress_file("notes.txt", "notes.huf")
 
         
