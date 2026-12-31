@@ -85,5 +85,44 @@ def bit_packing(data, bits):
         packed.append(current_bit)
     return bytes(packed)
 
+def compress_file(input_file, output_file):
+    f=None
+    try:
+        f=open(input_file, "rb")
+        input_data=f.read() 
+    except OSError as error:
+        raise RuntimeError(f"can not read '{input_file}', {error}") from error 
+    finally:
+        if f is not None:  
+            f.close()#we should call close() since we want it to exit from the file that it finished its work in there
+    
+    original_size=len(input_data)
+    freq_dictionary=count_occurance(input_data)
+    length=len(freq_dictionary) 
+    header_value= header(freq_dictionary)  
+    
+    if length <= 1:
+        packed_bytes=b""
+    else:
+        root_node=huffman_tree(freq_dictionary) 
+        bits=bit_traversal(root_node)
+        packed_bytes=bit_packing(input_data, bits)
+    
+    f=None
+    try: 
+        f=open(output_file, "wb")
+        f.write(header_value)
+        f.write(packed_bytes)
+    except OSError as error:
+        raise RuntimeError(f"can not write '{output_file}', {error}") from error
+    
+    compressed_size=len(header_value)+ len(packed_bytes)
+    print(f"original size before compression= {original_size}")
+    print(f"size after compressed = {compressed_size}")
+    if original_size==0:
+        print("space saved: N/A")
+    else:
+        saved_space=100*(1-(compressed_size/original_size))
+        print(f"space saved: {saved_space}")
 
         
