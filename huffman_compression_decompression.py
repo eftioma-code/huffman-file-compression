@@ -58,3 +58,23 @@ def header(freq_dictionary):
     for i in sorted (freq_dictionary.keys()):
         lines.append(f"{i} {freq_dictionary[i]}\n".encode("ascii"))#fixed 22 byte header, increases the size of a small file like "BANANA" even if we are compressing but it wouldn't have that much effect if we are working with big files
     return b"".join(lines)
+
+def bit_packing(data, bits):
+    packed=bytearray() 
+    current_bit=0
+    count=0 
+    
+    for i in data:
+        for j in bits[i]:
+            current_bit=current_bit*2 + int(j) # when we multiply a binary number by 2 it will shiftto the left like a 10 index(decimal) would move when we multiply it by 10
+            count+=1
+            if count==8:
+                packed.append(current_bit) 
+                current_bit=0
+                count=0 
+    
+    if count>0:
+        for i in range (8-count):
+            current_it=current_bit*2
+        packed.append(current_bit)
+    return bytes(packed)
