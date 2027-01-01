@@ -126,9 +126,9 @@ def compress_file(input_file, output_file):
     else:
         saved_space=100*(1-(compressed_size/original_size))
         print(f"space saved: {saved_space}")
-    if __name__ == "__main__":
+""" if __name__ == "__main__":
       compress_file("notes.txt", "notes.huf")
-        
+        """
 #lets check the compression functions before we work on decompression functions, created a file called notes.txt in the folder where the trial.py exists, containing only BANANA with no spaces and have done python trial.py at the terminal inside the folder they are in
 #the file size compressed > the original one because we created a 22 byte header which made it 22+2=24 but the roriginal file gor shrinked form 6 to 2 bytes
 def read_line(data,count):
@@ -175,32 +175,32 @@ def decompress_file(input_file,output_file):
         parts = current_line.split(b" ")
         if len(parts)!= 2 :
             raise ValueError(f"{current_line} has extra spaces unlike the requirement")
-    value = check_byte(parts[0],"byte value")
-    freq = check_byte(parts[1], "frequency byte")
-    if value < 0 or value > 255 :
-        raise ValueError(f"value out of range (0-256), {value}")
-    if value <= prev_byte:
-        raise ValueError(f"frequency dictionary not in acesnding order at {value}")
-    if freq <= 0 :
-        raise ValueError(f"frequency can not have negative value, {value}:{freq}")
-    prev_byte = value
-    freq_dictionary[value] = freq
-    total_frequency+= freq
+        value = check_byte(parts[0],"byte value")
+        freq = check_byte(parts[1], "frequency byte")
+        if value < 0 or value > 255 :
+            raise ValueError(f"value out of range (0-256), {value}")
+        if value <= prev_byte:
+            raise ValueError(f"frequency dictionary not in acesnding order at {value}")
+        if freq <= 0 :
+            raise ValueError(f"frequency can not have negative value, {value}:{freq}")
+        prev_byte = value
+        freq_dictionary[value] = freq
+        total_frequency+= freq
     remaining=input_data[count:] 
     if checked_byte == 0: # which means there is no character
         if len(remaining):
             raise ValueError(f"if checked bytes are zero there should have been no remianing bytes")
         restored = b""
     elif checked_byte == 1: # ther is only one character 
-       if len(remaining): #there is only one character but still there are character that are not vissited yet would be an error
+        if len(remaining): #there is only one character but still there are character that are not vissited yet would be an error
            raise ValueError("only one checked byted should have omited the remaining byte")
-           only_byte = list(freq_dictionary.keys())[0]#if there is only one character through out the file like "AAAAAAAAAA" it would be 65 with freq 10 and the total_frequency would be equal to 10 as well so having the character*total_frequency would give the origina file
-           restored = bytes([only_byte]) * total_frequency 
+        only_byte = list(freq_dictionary.keys())[0]#if there is only one character through out the file like "AAAAAAAAAA" it would be 65 with freq 10 and the total_frequency would be equal to 10 as well so having the character*total_frequency would give the origina file
+        restored = bytes([only_byte]) * total_frequency 
     else :
-     root = huffman_tree(freq_dictionary)
-    output=bytearray() 
-    current_node=root
-    for i in remaining:
+        root = huffman_tree(freq_dictionary)
+        output=bytearray() 
+        current_node=root
+        for i in remaining:
             for j in range(7,-1,-1):
                 byte=(i >> j)&1
                 current_node=current_node.left if byte==0 else current_node.right
@@ -211,9 +211,9 @@ def decompress_file(input_file,output_file):
                     current_node=root
                     if len(output)==total_frequency:
                         break
-            if len(output) < total_frequency:
-                raise ValueError(f"only {len(output)} bytes decoded while {total_frequency} bytes expected")
-            restored = bytes(output)
+        if len(output) < total_frequency:
+            raise ValueError(f"only {len(output)} bytes decoded while {total_frequency} bytes expected")
+        restored = bytes(output)
     f = None 
     try:
         f = open(output_file, "wb")  # writable byte
